@@ -1,39 +1,43 @@
 :root {
   font-family: "Roboto", Arial, sans-serif;
-  color: #20231f;
-  background: #f7f6f2;
+  color: #14223a;
+  background: #f3f6fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --ink: #20231f;
-  --muted: #656a62;
-  --paper: #f7f6f2;
-  --surface: #fffefa;
-  --line: #e8e6df;
-  --accent: #c24d2c;
-  --accent-dark: #9e3b20;
+  --ink: #14223a;
+  --muted: #53627a;
+  --paper: #f3f6fb;
+  --surface: #ffffff;
+  --line: #dbe3ef;
+  --accent: #2956d1;
+  --accent-dark: #2146ae;
   --accent-foreground: #fff;
   --success-text: #35533c;
   --error-text: #8d3930;
-  --sage: #e7ece4;
-  --serif: "Newsreader", Georgia, serif;
-  --radius-card: 18px;
+  --sage: #e9efff;
+  --serif: "Roboto", Arial, sans-serif;
+  --radius-card: 12px;
 }
 
 :root[data-theme="dark"] {
-  --ink: #ecece6;
-  --muted: #b4b7af;
-  --paper: #191b18;
-  --surface: #232520;
-  --line: #393b35;
-  --accent: #d86b48;
-  --accent-dark: #ef9a7b;
-  --accent-foreground: #20231f;
+  color-scheme: dark;
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--paper);
+  --bs-border-color: var(--line);
+  --ink: #ecf2ff;
+  --muted: #b4c2d8;
+  --paper: #101827;
+  --surface: #192438;
+  --line: #32425b;
+  --accent: #89a7ff;
+  --accent-dark: #a7bbff;
+  --accent-foreground: #101827;
   --success-text: #a8d5ad;
   --error-text: #ffb4ab;
-  --sage: #30352d;
+  --sage: #253858;
 }
 
 * {
@@ -98,7 +102,7 @@ h6 {
 }
 
 :focus-visible {
-  outline: 3px solid #e08b69;
+  outline: 3px solid #8aa7ff;
   outline-offset: 3px;
 }
 
@@ -112,3 +116,29 @@ h6 {
     transition-duration: 0.01ms !important;
   }
 }
+
+.btn-primary { --bs-btn-color:#fff; --bs-btn-bg:#2956d1; --bs-btn-border-color:#2956d1; --bs-btn-hover-color:#fff; --bs-btn-hover-bg:#2146ae; --bs-btn-hover-border-color:#2146ae; --bs-btn-active-bg:#193b92; --bs-btn-active-border-color:#193b92; --bs-btn-disabled-bg:#2956d1; --bs-btn-disabled-border-color:#2956d1; --bs-btn-focus-shadow-rgb:41,86,209; }
+.btn-outline-primary,.btn-outline-secondary { --bs-btn-color:var(--accent-dark); --bs-btn-border-color:var(--accent-dark); --bs-btn-hover-color:#fff; --bs-btn-hover-bg:#2956d1; --bs-btn-hover-border-color:#2956d1; --bs-btn-active-color:#fff; --bs-btn-active-bg:#2146ae; --bs-btn-active-border-color:#2146ae; --bs-btn-focus-shadow-rgb:41,86,209; }
+.btn-link { --bs-btn-color:var(--accent-dark); --bs-btn-hover-color:var(--accent); }
+
+/* Toast feedback uses the same ElectroMart surfaces and semantic accents. */
+:root {
+  --toastify-color-light: var(--surface);
+  --toastify-text-color-light: var(--ink);
+  --toastify-color-info: #2956d1;
+  --toastify-color-success: #207548;
+  --toastify-color-warning: #a65c12;
+  --toastify-color-error: #b63646;
+  --toastify-color-progress-light: #2956d1;
+}
+:root[data-theme="dark"] {
+  --toastify-color-info: #a7bbff;
+  --toastify-color-success: #8bd7a9;
+  --toastify-color-warning: #ffd08b;
+  --toastify-color-error: #ffb4ab;
+  --toastify-color-progress-light: #a7bbff;
+}
+.Toastify__toast { color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:.75rem; box-shadow:0 8px 28px #14223a30; font-family:inherit; font-size:.9rem; font-weight:550; }
+.Toastify__close-button { color:var(--muted); opacity:1; }
+.Toastify__progress-bar { height:3px; }
+@media(max-width:480px) { .Toastify__toast-container--bottom-center { width:calc(100% - 24px); left:12px; bottom:12px; transform:none; } .Toastify__toast { border-radius:.75rem; } }

@@ -31,12 +31,35 @@ const checkoutSchema = Yup.object({
   paymentMethod: Yup.string().required("Select a payment method"),
 });
 
+// All delivery fields read their values and validation messages from Formik.
+function DeliveryField({ form, id, name, label, type, as, rows }) {
+  return (
+    <Form.Group controlId={id}>
+      <Form.Label>{label}</Form.Label>
+      <Form.Control
+        name={name}
+        type={type}
+        as={as}
+        rows={rows}
+        value={form.values[name]}
+        onChange={form.handleChange}
+        onBlur={form.handleBlur}
+        isInvalid={form.touched[name] && Boolean(form.errors[name])}
+      />
+      <Form.Control.Feedback type="invalid">
+        {form.errors[name]}
+      </Form.Control.Feedback>
+    </Form.Group>
+  );
+}
+
 function Checkout({ cart, onClearCart }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const products = useSelector((state) => state.products);
   const user = useSelector((state) => state.user.currentUser);
   const [submissionStarted, setSubmissionStarted] = useState(false);
+  // Use the latest catalog prices and stock when checking out.
   const detailedCart = cart.map((item) => {
     const product = products.find((device) => device.id === item.id);
     return {
@@ -56,6 +79,7 @@ function Checkout({ cart, onClearCart }) {
       return;
     }
     setSubmissionStarted(true);
+    // Recheck stock before creating an order so unavailable items cannot be purchased.
     const unavailableItem = detailedCart.find(
       (item) => !item.product || item.quantity > item.product.stock,
     );
@@ -75,6 +99,8 @@ function Checkout({ cart, onClearCart }) {
       image: product.image,
       price: product.price,
       quantity,
+      sellerEmail: product.sellerEmail || null,
+      status: "PLACED",
     }));
     const order = {
       id: `EM-${Date.now()}`,
@@ -83,6 +109,7 @@ function Checkout({ cart, onClearCart }) {
       items,
       totalItems: totals.totalItems,
       totalAmount: totals.subtotal,
+      orderStatus: "PLACED",
       shippingDetails: {
         fullName: values.fullName.trim(),
         phone: values.phone.trim(),
@@ -136,120 +163,30 @@ function Checkout({ cart, onClearCart }) {
           }}
           validationSchema={checkoutSchema}
           onSubmit={handleSubmit}>
-          {({
-            values,
-            errors,
-            touched,
-            handleChange,
-            handleBlur,
-            handleSubmit: submitForm,
-            isSubmitting,
-          }) => (
-            <Form noValidate onSubmit={submitForm}>
+          {(form) => (
+            <Form noValidate onSubmit={form.handleSubmit}>
               <Row className="g-4">
                 <Col lg={7}>
                   <section className="checkout-panel">
                     <h2>Delivery details</h2>
                     <Row className="g-3">
                       <Col sm={6}>
-                        <Form.Group controlId="electromart-full-name">
-                          <Form.Label>Full name</Form.Label>
-                          <Form.Control
-                            name="fullName"
-                            value={values.fullName}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            isInvalid={
-                              touched.fullName && Boolean(errors.fullName)
-                            }
-                          />
-                          <Form.Control.Feedback type="invalid">
-                            {errors.fullName}
-                          </Form.Control.Feedback>
-                        </Form.Group>
+                        <DeliveryField form={form} id="electromart-full-name" name="fullName" label="Full name" />
                       </Col>
                       <Col sm={6}>
-                        <Form.Group controlId="electromart-phone">
-                          <Form.Label>Phone number</Form.Label>
-                          <Form.Control
-                            name="phone"
-                            type="tel"
-                            value={values.phone}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            isInvalid={touched.phone && Boolean(errors.phone)}
-                          />
-                          <Form.Control.Feedback type="invalid">
-                            {errors.phone}
-                          </Form.Control.Feedback>
-                        </Form.Group>
+                        <DeliveryField form={form} id="electromart-phone" name="phone" label="Phone number" type="tel" />
                       </Col>
                       <Col xs={12}>
-                        <Form.Group controlId="electromart-address">
-                          <Form.Label>Street address</Form.Label>
-                          <Form.Control
-                            as="textarea"
-                            rows={2}
-                            name="address"
-                            value={values.address}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            isInvalid={
-                              touched.address && Boolean(errors.address)
-                            }
-                          />
-                          <Form.Control.Feedback type="invalid">
-                            {errors.address}
-                          </Form.Control.Feedback>
-                        </Form.Group>
+                        <DeliveryField form={form} id="electromart-address" name="address" label="Street address" as="textarea" rows={2} />
                       </Col>
                       <Col sm={4}>
-                        <Form.Group controlId="electromart-city">
-                          <Form.Label>City</Form.Label>
-                          <Form.Control
-                            name="city"
-                            value={values.city}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            isInvalid={touched.city && Boolean(errors.city)}
-                          />
-                          <Form.Control.Feedback type="invalid">
-                            {errors.city}
-                          </Form.Control.Feedback>
-                        </Form.Group>
+                        <DeliveryField form={form} id="electromart-city" name="city" label="City" />
                       </Col>
                       <Col sm={4}>
-                        <Form.Group controlId="electromart-state">
-                          <Form.Label>State</Form.Label>
-                          <Form.Control
-                            name="state"
-                            value={values.state}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            isInvalid={touched.state && Boolean(errors.state)}
-                          />
-                          <Form.Control.Feedback type="invalid">
-                            {errors.state}
-                          </Form.Control.Feedback>
-                        </Form.Group>
+                        <DeliveryField form={form} id="electromart-state" name="state" label="State" />
                       </Col>
                       <Col sm={4}>
-                        <Form.Group controlId="electromart-postal-code">
-                          <Form.Label>Postal code</Form.Label>
-                          <Form.Control
-                            name="postalCode"
-                            value={values.postalCode}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            isInvalid={
-                              touched.postalCode &&
-                              Boolean(errors.postalCode)
-                            }
-                          />
-                          <Form.Control.Feedback type="invalid">
-                            {errors.postalCode}
-                          </Form.Control.Feedback>
-                        </Form.Group>
+                        <DeliveryField form={form} id="electromart-postal-code" name="postalCode" label="Postal code" />
                       </Col>
                     </Row>
                     <fieldset className="checkout-payment">
@@ -261,9 +198,9 @@ function Checkout({ cart, onClearCart }) {
                         label="Cash on Delivery"
                         value="Cash on Delivery"
                         checked={
-                          values.paymentMethod === "Cash on Delivery"
+                          form.values.paymentMethod === "Cash on Delivery"
                         }
-                        onChange={handleChange}
+                        onChange={form.handleChange}
                       />
                       <p className="text-muted mb-0">
                         This demo does not process online payments.
@@ -307,13 +244,13 @@ function Checkout({ cart, onClearCart }) {
                     <Button
                       type="submit"
                       className="w-100"
-                      disabled={isSubmitting || submissionStarted}>
+                      disabled={form.isSubmitting || submissionStarted}>
                       Place order
                     </Button>
                     <Button
                       as={Link}
                       to="/cart"
-                      variant="link"
+                      variant="outline-primary"
                       className="w-100 mt-2">
                       Back to cart
                     </Button>

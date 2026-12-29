@@ -45,9 +45,9 @@ function OrderSuccess() {
               Payment: {order.paymentMethod}. This demo does not process a real
               payment.
             </p>
-            <div className="d-flex flex-wrap gap-2">
-              <Button as={Link} to="/profile" variant="primary">
-                View my profile
+            <div className="d-flex flex-wrap justify-content-center gap-2">
+              <Button as={Link} to={`/user/orders/${encodeURIComponent(order.id)}`} variant="primary">
+                View order details
               </Button>
               <Button as={Link} to="/" variant="outline-primary">
                 Continue shopping

@@ -10,6 +10,7 @@ import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import Checkout from "./pages/Checkout.jsx";
 import OrderSuccess from "./pages/OrderSuccess.jsx";
+import UserOrders from "./pages/UserOrders.jsx";
 import ElectromartAdminLayout from "./Layouts/ElectromartAdminLayout.jsx";
 import ElectromartDashboard from "./Admin/ElectromartDashboard.jsx";
 import CustomerManagement from "./Admin/CustomerManagement.jsx";
@@ -20,6 +21,7 @@ import Protect from "./utils/Protect";
 import Unauthorized from "./pages/Unauthorized";
 import { favoriteToggled } from "./redux/userSlice.js";
 import { loadFromStorage } from "./redux/store.js";
+import { refreshStarterImage } from "./data/products.js";
 
 const CART_STORAGE_KEY = "electromart-cart";
 
@@ -41,9 +43,10 @@ function App() {
     }
   };
   const [cart, setCart] = useState(() =>
-    loadFromStorage(CART_STORAGE_KEY, []),
+    loadFromStorage(CART_STORAGE_KEY, []).map(refreshStarterImage),
   );
 
+  // Save cart whenever its state changes, so refresh keeps the items.
   useEffect(() => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
   }, [cart]);
@@ -60,40 +63,43 @@ function App() {
       return;
     }
 
-    const nextCart = existingItem
-      ? cart.map((item) =>
-          item.id === product.id
-            ? { ...product, quantity: item.quantity + 1 }
-            : item,
-        )
-      : [...cart, { ...product, quantity: 1 }];
-
-    setCart(nextCart);
+    // A new product gets quantity 1; an existing product gains one item.
+    if (existingItem) {
+      const updatedCart = cart.map((item) => {
+        if (item.id === product.id) {
+          return { ...product, quantity: item.quantity + 1 };
+        }
+        return item;
+      });
+      setCart(updatedCart);
+    } else {
+      setCart([...cart, { ...product, quantity: 1 }]);
+    }
     toast.success(`${product.name} added to cart.`);
   };
 
   const updateQuantity = (productId, change) => {
-    const nextCart = cart
-      .map((item) => {
-        if (item.id === productId) {
-          const newQuantity = item.quantity + change;
-          if (newQuantity > item.stock) {
-            return item;
-          }
-          return { ...item, quantity: newQuantity };
-        }
+    const updatedCart = cart.map((item) => {
+      if (item.id !== productId) {
         return item;
-      })
-      .filter((item) => item.quantity > 0);
+      }
 
-    setCart(nextCart);
+      const newQuantity = item.quantity + change;
+      if (newQuantity > item.stock) {
+        return item;
+      }
+      return { ...item, quantity: newQuantity };
+    });
+
+    // Quantity zero means the item should disappear from the cart.
+    setCart(updatedCart.filter((item) => item.quantity > 0));
   };
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   return (
     <BrowserRouter>
-      <ToastContainer position="top-right" autoClose={2000} />
+      <ToastContainer position="bottom-center" autoClose={2600} />
       <Routes>
         <Route
           path="/"
@@ -163,60 +169,63 @@ function App() {
             path="/order-success/:orderId"
             element={<OrderSuccess />}
           />
-        </Route>
-        <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
-          <Route element={<ElectromartAdminLayout cartCount={cartCount} />}>
-            <Route
-              path="/electromart/dashboard"
-              element={
-                <ElectromartDashboard
-                  devices={products}
-                  deviceLabel="devices"
-                />
-              }
-            />
-            <Route
-              path="/devices"
-              element={<DeviceManagement />}
-            />
-            <Route
-              path="/devices/add"
-              element={<DeviceEditor />}
-            />
-            <Route
-              path="/devices/:id/edit"
-              element={<DeviceEditor />}
-            />
-            <Route element={<Protect allowedRoles={["admin"]} />}>
+          <Route element={<ElectromartAdminLayout />}>
+            <Route path="/user/dashboard" element={<UserOrders dashboard />} />
+            <Route path="/user/orders" element={<UserOrders />} />
+            <Route path="/user/orders/:orderId" element={<UserOrders />} />
+            <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
               <Route
-                path="/admin/customers"
-                element={<CustomerManagement />}
+                path="/electromart/dashboard"
+                element={
+                  <ElectromartDashboard
+                    devices={products}
+                    deviceLabel="devices"
+                  />
+                }
+              />
+              <Route
+                path="/devices"
+                element={<DeviceManagement />}
+              />
+              <Route
+                path="/devices/add"
+                element={<DeviceEditor />}
+              />
+              <Route
+                path="/devices/:id/edit"
+                element={<DeviceEditor />}
+              />
+              <Route element={<Protect allowedRoles={["admin"]} />}>
+                <Route
+                  path="/admin/customers"
+                  element={<CustomerManagement />}
+                />
+              </Route>
+              <Route
+                path="/dashboard"
+                element={<Navigate to="/electromart/dashboard" replace />}
+              />
+              <Route
+                path="/product/list"
+                element={<Navigate to="/devices" replace />}
+              />
+              <Route
+                path="/Admin/ListProducts"
+                element={<Navigate to="/devices" replace />}
+              />
+              <Route
+                path="/admin/products/add"
+                element={<Navigate to="/devices/add" replace />}
+              />
+              <Route
+                path="/admin/users"
+                element={<Navigate to="/admin/customers" replace />}
+              />
+              <Route
+                path="/admin"
+                element={<Navigate to="/electromart/dashboard" replace />}
               />
             </Route>
-            <Route
-              path="/dashboard"
-              element={<Navigate to="/electromart/dashboard" replace />}
-            />
-            <Route
-              path="/product/list"
-              element={<Navigate to="/devices" replace />}
-            />
-            <Route
-              path="/Admin/ListProducts"
-              element={<Navigate to="/devices" replace />}
-            />
-            <Route
-              path="/admin/products/add"
-              element={<Navigate to="/devices/add" replace />}
-            />
-            <Route
-              path="/admin/users"
-              element={<Navigate to="/admin/customers" replace />}
-            />
-            <Route
-              path="/admin"
-              element={<Navigate to="/electromart/dashboard" replace />}
-            />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

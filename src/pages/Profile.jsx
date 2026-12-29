@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { LogOut } from "lucide-react";
+import { ArrowRight, LayoutDashboard, LogOut, Mail, MapPin, Pencil, Phone, ShoppingBag, UserRound, Wallet } from "lucide-react";
 
+import { Badge, Card } from "react-bootstrap";
 import AppNavbar from "../components/Navbar";
 
 import { updateUserProfile, userLogout } from "../redux/userSlice.js";
@@ -78,6 +79,8 @@ function Profile({ cartCount }) {
   const recentOrders = userOrders.slice(0, 3);
 
   const firstName = user.name.split(" ")[0];
+  const roleLabel = user.role === "admin" ? "Admin" : user.role === "seller" ? "Seller" : "Member";
+  const dashboardPath = ["admin", "seller"].includes(user.role) ? "/electromart/dashboard" : "/user/dashboard";
   const initials = user.name
     .split(" ")
     .filter(Boolean)
@@ -90,38 +93,29 @@ function Profile({ cartCount }) {
     <>
       <AppNavbar cartCount={cartCount} />
       <main className="profile-page">
-        <header className="profile-heading">
-          <span className="eyebrow">My account</span>
-          <h1>Good to see you, {firstName}.</h1>
+        <header className="tech-profile-hero">
+          <div className="profile-avatar" aria-hidden="true">{initials}</div>
+          <div className="tech-profile-hero-copy">
+            <span className="tech-profile-kicker">MY ELECTROMART</span>
+            <h1>Good to see you, {firstName}.</h1>
+            <p>{user.email}</p>
+          </div>
+          <Badge className="tech-profile-badge">{roleLabel}</Badge>
         </header>
 
-        <section className="profile-layout" aria-label="Profile">
-          <aside className="profile-summary">
-            <div className="profile-avatar" aria-hidden="true">{initials}</div>
-            <h2>{user.name}</h2>
-            <p>{user.email}</p>
-            <div className="profile-summary__meta">
-              <div>
-                <strong>{user.role === "admin" ? "Admin" : "Member"}</strong>
-                <span>
-                  ElectroMart {user.role === "admin" ? "administrator" : "account"}
-                </span>
-              </div>
-              <div>
-                <strong>{totalOrders}</strong>
-                <span>Orders placed</span>
-              </div>
-              <div>
-                <strong>₹{totalSpent.toLocaleString("en-IN")}</strong>
-                <span>Total spent</span>
-              </div>
-            </div>
-            <button type="button" className="profile-logout" onClick={handleLogout}>
-              <LogOut aria-hidden="true" />
-              Logout
-            </button>
+        <section className="profile-layout tech-profile-layout" aria-label="Profile">
+          <aside className="profile-summary tech-profile-menu">
+            <h2>Account menu</h2>
+            <Link to={dashboardPath} className="tech-profile-nav"><LayoutDashboard size={19} aria-hidden="true" /> My dashboard <ArrowRight size={15} className="ms-auto" aria-hidden="true" /></Link>
+            <Link to="/user/orders" className="tech-profile-nav"><ShoppingBag size={19} aria-hidden="true" /> My orders <ArrowRight size={15} className="ms-auto" aria-hidden="true" /></Link>
+            <button type="button" className="profile-logout" onClick={handleLogout}><LogOut aria-hidden="true" /> Logout</button>
           </aside>
 
+          <div className="tech-profile-content">
+            <div className="tech-profile-stats">
+              <Card className="tech-profile-stat"><Card.Body><span className="tech-profile-stat-icon"><ShoppingBag size={20} aria-hidden="true" /></span><div><span>Orders placed</span><strong>{totalOrders}</strong></div></Card.Body></Card>
+              <Card className="tech-profile-stat"><Card.Body><span className="tech-profile-stat-icon"><Wallet size={20} aria-hidden="true" /></span><div><span>Total spent</span><strong>₹{totalSpent.toLocaleString("en-IN")}</strong></div></Card.Body></Card>
+            </div>
           <div className="profile-details">
             <div className="profile-details__header">
               <div>
@@ -130,7 +124,7 @@ function Profile({ cartCount }) {
               </div>
               {!isEditing && (
                 <button type="button" className="profile-edit" onClick={() => setIsEditing(true)}>
-                  Edit profile
+                  <Pencil size={16} aria-hidden="true" /> Edit profile
                 </button>
               )}
             </div>
@@ -164,23 +158,24 @@ function Profile({ cartCount }) {
             ) : (
               <dl className="profile-data">
                 <div>
-                  <dt>Full name</dt>
+                  <dt><UserRound size={17} aria-hidden="true" /> Full name</dt>
                   <dd>{user.name}</dd>
                 </div>
                 <div>
-                  <dt>Email address</dt>
+                  <dt><Mail size={17} aria-hidden="true" /> Email address</dt>
                   <dd>{user.email}</dd>
                 </div>
                 <div>
-                  <dt>Phone</dt>
+                  <dt><Phone size={17} aria-hidden="true" /> Phone</dt>
                   <dd>{user.phone || "Not added"}</dd>
                 </div>
                 <div>
-                  <dt>Location</dt>
+                  <dt><MapPin size={17} aria-hidden="true" /> Location</dt>
                   <dd>{user.location || "Not added"}</dd>
                 </div>
               </dl>
             )}
+          </div>
           </div>
         </section>
 
@@ -202,7 +197,7 @@ function Profile({ cartCount }) {
               {recentOrders.map((order) => (
                 <div className="profile-order-row" key={order.id}>
                   <div>
-                    <strong>{order.id}</strong>
+                    <Link to={`/user/orders/${encodeURIComponent(order.id)}`} className="tech-profile-order-link">{order.id} <ArrowRight size={15} aria-hidden="true" /></Link>
                     <span>{new Date(order.date).toLocaleString("en-IN")}</span>
                   </div>
                   <div>
@@ -217,6 +212,7 @@ function Profile({ cartCount }) {
           </section>
         )}
       </main>
+      <footer className="store-footer">ElectroMart — tech for everyday life.</footer>
     </>
   );
 }

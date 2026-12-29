@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
-import starterProducts from "../data/products.js";
+import starterProducts, { refreshStarterImage } from "../data/products.js";
+import { updateUserProfile } from "./userSlice.js";
 
 const STORAGE_KEY = "electromart-products";
 
@@ -9,7 +10,8 @@ function loadProducts() {
     if (!savedProducts) {
       return starterProducts;
     }
-    return JSON.parse(savedProducts) || starterProducts;
+    const products = JSON.parse(savedProducts);
+    return Array.isArray(products) ? products.map(refreshStarterImage) : starterProducts;
   } catch {
     return starterProducts;
   }
@@ -40,6 +42,15 @@ const productsSlice = createSlice({
         }
       });
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(updateUserProfile, (state, action) => {
+      const { oldEmail, profile } = action.payload;
+      const email = profile.email.trim().toLowerCase();
+      state.forEach((product) => {
+        if (product.sellerEmail === oldEmail) product.sellerEmail = email;
+      });
+    });
   },
 });
 

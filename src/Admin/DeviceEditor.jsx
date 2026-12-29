@@ -38,9 +38,17 @@ const productSchema = Yup.object({
     .required("Stock is required."),
   image: Yup.string()
     .trim()
-    .url("Enter a valid image URL.")
-    .matches(/^https?:\/\//i, "Use an HTTP or HTTPS image URL.")
-    .required("Image URL is required."),
+    .test("image-path", "Enter a valid image URL or local device photo path.", (value) => {
+      if (!value) return true;
+      if (/^\/device-photos\/device-\d+\.webp$/.test(value)) return true;
+      try {
+        const url = new URL(value);
+        return ["http:", "https:"].includes(url.protocol);
+      } catch {
+        return false;
+      }
+    })
+    .required("Image path or URL is required."),
   description: Yup.string().trim().required("Description is required."),
 });
 
@@ -67,7 +75,7 @@ function DeviceEditor() {
     const updatedProduct = {
       ...values,
       ...(product ? { id: product.id } : {}),
-      sellerEmail: product?.sellerEmail || currentUser?.email,
+      sellerEmail: product ? product.sellerEmail || null : currentUser?.email,
       name,
       brand: values.brand.trim(),
       category: values.category.trim(),
@@ -128,7 +136,7 @@ function DeviceEditor() {
                       { name: "price", label: "Price", type: "number" },
                       { name: "rating", label: "Rating (0-5)", type: "number" },
                       { name: "stock", label: "Stock", type: "number" },
-                      { name: "image", label: "Image URL", type: "url" },
+                      { name: "image", label: "Image path or URL", type: "text" },
                       {
                         name: "description",
                         label: "Description",

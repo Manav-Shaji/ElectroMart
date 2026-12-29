@@ -1,12 +1,24 @@
 import { useState } from "react";
-import { Container } from "react-bootstrap";
-import { ArrowRight, Package, ShieldCheck, Sparkles } from "lucide-react";
+import { Button, Card, Collapse, Container } from "react-bootstrap";
+import { ArrowRight, Camera, Cable, Headphones, Laptop, Monitor, Package, ShieldCheck, SlidersHorizontal, Smartphone, Sparkles, Tablet, Watch } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import AppNavbar from "../components/Navbar";
 import SearchBar from "../components/SearchBar";
 import FilterPanel from "../components/FilterPanel";
 import SortDropdown from "../components/SortDropdown";
 import ProductList from "../components/ProductList";
+
+const categoryIcons = {
+  Mobile: Smartphone,
+  Tablet,
+  Laptop,
+  Headphones,
+  Accessories: Cable,
+  Monitor,
+  Camera,
+  Wearable: Watch,
+};
 
 function sortProducts(productsToSort, sortOption) {
   const sortedProducts = [...productsToSort];
@@ -33,26 +45,7 @@ function sortProducts(productsToSort, sortOption) {
   return sortedProducts;
 }
 
-function Home({
-  products,
-  onAddToCart,
-  cart,
-  cartCount,
-  favorites,
-  onToggleFavorite,
-}) {
-  const [search, setSearch] = useState("");
-
-  const [filters, setFilters] = useState({
-    category: "All",
-    brand: "All",
-    stock: "All",
-  });
-
-  const [sortOption, setSortOption] = useState("default");
-  const featuredProduct =
-    products.find((product) => product.isFeatured) ?? products[0];
-
+function filterProducts(products, search, filters) {
   let filteredProducts = [...products];
   if (search !== "") {
     const searchText = search.toLowerCase();
@@ -80,6 +73,58 @@ function Home({
     filteredProducts = [];
   }
 
+  return filteredProducts;
+}
+
+// A category card displays one existing product photo and the category count.
+function CategoryCard({ category, products, selectedCategory, onSelect }) {
+  const Icon = categoryIcons[category] || Package;
+  const categoryProducts = products.filter((product) => product.category === category);
+  const previewProduct = categoryProducts.find((product) => product.stock > 0) || categoryProducts[0];
+  const isSelected = selectedCategory === category;
+  const count = categoryProducts.length;
+  return (
+    <Card
+      as="button"
+      type="button"
+      className={`tech-category-card ${isSelected ? "selected" : ""}`}
+      aria-pressed={isSelected}
+      onClick={() => onSelect(category)}>
+      <span className="tech-category-photo">
+        <img src={previewProduct.image} alt="" loading="lazy" decoding="async" />
+      </span>
+      <span className="tech-category-copy">
+        <span className="tech-category-label"><Icon size={16} aria-hidden="true" /> <strong>{category}</strong></span>
+        <span className="tech-category-count">{count} {count === 1 ? "product" : "products"}</span>
+      </span>
+      <ArrowRight className="tech-category-arrow" size={17} aria-hidden="true" />
+    </Card>
+  );
+}
+
+function Home({
+  products,
+  onAddToCart,
+  cart,
+  cartCount,
+  favorites,
+  onToggleFavorite,
+}) {
+  const [search, setSearch] = useState("");
+
+  const [filters, setFilters] = useState({
+    category: "All",
+    brand: "All",
+    stock: "All",
+  });
+
+  const [sortOption, setSortOption] = useState("default");
+  const [showFilters, setShowFilters] = useState(false);
+  const categories = [...new Set(products.map(product => product.category))];
+  const featuredProduct =
+    products.find((product) => product.isFeatured) ?? products[0];
+
+  const filteredProducts = filterProducts(products, search, filters);
   const sortedProducts = sortProducts(filteredProducts, sortOption);
 
   const hasActiveFilters =
@@ -87,6 +132,11 @@ function Home({
     filters.category !== "All" ||
     filters.brand !== "All" ||
     filters.stock !== "All";
+
+  function selectCategory(category) {
+    setFilters((previous) => ({ ...previous, category }));
+    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+  }
 
   const resetFilters = () => {
     setSearch("");
@@ -102,20 +152,19 @@ function Home({
         <Container fluid className="storefront px-0">
           <section className="hero" aria-labelledby="hero-heading">
             <div className="hero-copy-block">
-              <span className="eyebrow">Good gear, thoughtfully found</span>
+              <span className="eyebrow">THE ELECTROMART COLLECTION</span>
               <h1 id="hero-heading">
-                Make room for <em>better</em> tech.
+                Power your <em>everyday.</em>
               </h1>
               <p className="hero-copy">
-                Everyday essentials and standout devices, picked to make work,
-                play, and everything in between feel a little better.
+                Discover the right tech for the way you work, create, play and stay connected.
               </p>
               <a className="button-primary" href="#catalog">
-                Explore the collection
+                Shop all devices
                 <ArrowRight aria-hidden="true" />
               </a>
             </div>
-            <div className="hero-visual">
+            {featuredProduct && <Link to={`/product/${featuredProduct.id}`} className="hero-visual" aria-label={`View ${featuredProduct.name}`}>
               <img
                 src={featuredProduct.image}
                 alt={`${featuredProduct.name}, one of this week's featured picks`}
@@ -124,7 +173,23 @@ function Home({
               <div className="hero-note">
                 <span>Featured pick</span>
                 <strong>{featuredProduct.name}</strong>
+                <span className="hero-feature-price">₹{featuredProduct.price.toLocaleString("en-IN")} <ArrowRight size={16} aria-hidden="true" /></span>
               </div>
+            </Link>}
+          </section>
+
+          <section className="tech-categories" aria-labelledby="category-heading">
+            <div className="tech-category-heading"><div><span className="eyebrow">FIND YOUR TECH</span><h2 id="category-heading">Shop by category</h2></div><Button variant="link" onClick={resetFilters}>View all devices <ArrowRight size={16} aria-hidden="true" /></Button></div>
+            <div className="tech-category-grid">
+              {categories.map((category) => (
+                <CategoryCard
+                  key={category}
+                  category={category}
+                  products={products}
+                  selectedCategory={filters.category}
+                  onSelect={selectCategory}
+                />
+              ))}
             </div>
           </section>
 
@@ -146,19 +211,19 @@ function Home({
           <section id="catalog" className="catalog" aria-labelledby="catalog-heading">
             <div className="section-heading">
               <div>
-                <span className="eyebrow">The collection</span>
-                <h2 id="catalog-heading">Find your next favorite.</h2>
+                <span className="eyebrow">THE DEVICE CATALOG</span>
+                <h2 id="catalog-heading">Explore all devices</h2>
               </div>
-              <p>Explore useful tech from the brands you know and love.</p>
+              <p>Find the perfect fit by brand, category and availability.</p>
             </div>
 
             <div className="catalog-tools">
-              <SearchBar search={search} onSearchChange={setSearch} />
-              <FilterPanel
-                filters={filters}
-                onFilterChange={setFilters}
-                products={products}
-              />
+              <div className="tech-search-row">
+                <SearchBar search={search} onSearchChange={setSearch} />
+                <Button variant="outline-primary" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters} aria-controls="tech-filter-panel"><SlidersHorizontal size={17} aria-hidden="true" /> Filters</Button>
+                {hasActiveFilters && <Button variant="link" onClick={resetFilters}>Clear filters</Button>}
+              </div>
+              <Collapse in={showFilters}><div id="tech-filter-panel"><FilterPanel filters={filters} onFilterChange={setFilters} products={products} /></div></Collapse>
             </div>
 
             <div className="results-toolbar">

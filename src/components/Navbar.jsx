@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Container, Navbar, Nav, NavDropdown } from "react-bootstrap";
-import { Grid2X2, UserRound } from "lucide-react";
+import { Heart, LogIn, LogOut, Moon, ShoppingCart, Sun, UserRound, Zap } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -11,24 +12,29 @@ function AppNavbar({ cartCount = 0 }) {
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.currentUser);
   const theme = useSelector((state) => state.theme.mode);
-  const accountLabel = user ? user.name : "Account";
+  const [expanded, setExpanded] = useState(false);
+  const closeMenu = () => setExpanded(false);
+  const dashboardPath = ["admin", "seller"].includes(user?.role)
+    ? "/electromart/dashboard"
+    : "/user/dashboard";
   const navigate = useNavigate();
 
   const handleLogout = () => {
     dispatch(userLogout());
     toast.info("You have been logged out.");
+    closeMenu();
     navigate("/");
   };
 
   return (
     <>
       <div className="announcement-bar">
-        Good gear for every day — discover something worth keeping
+        TECH FOR WORK, PLAY AND EVERYTHING IN BETWEEN
       </div>
-      <Navbar expand="lg" className="store-nav">
+      <Navbar expand="lg" className="store-nav" expanded={expanded} onToggle={setExpanded}>
         <Container>
-          <Navbar.Brand as={NavLink} to="/">
-            <Grid2X2 className="brand-mark" aria-hidden="true" />
+          <Navbar.Brand as={NavLink} to="/" onClick={closeMenu}>
+            <Zap className="brand-mark" aria-hidden="true" />
             ElectroMart
           </Navbar.Brand>
 
@@ -36,32 +42,29 @@ function AppNavbar({ cartCount = 0 }) {
 
           <Navbar.Collapse id="main-navbar">
             <Nav className="ms-auto">
-              <Nav.Link as={NavLink} to="/" end>
+              <Nav.Link as={NavLink} to="/" end onClick={closeMenu}>
                 Discover
               </Nav.Link>
               <Nav.Link
                 as={NavLink}
                 to="/cart"
+                onClick={closeMenu}
                 aria-label={cartLabel}>
-                Cart
+                <ShoppingCart size={19} aria-hidden="true" /> Cart
                 <span className="cart-count" aria-hidden="true">
                   {cartCount}
                 </span>
               </Nav.Link>
-              <Nav.Link as={NavLink} to="/favorites">
-                Favorites
-              </Nav.Link>
-              <Nav.Link as={NavLink} to="/profile" className="account-link">
-                <UserRound aria-hidden="true" />
-                <span>{accountLabel}</span>
+              <Nav.Link as={NavLink} to="/favorites" onClick={closeMenu}>
+                <Heart size={19} aria-hidden="true" /> Favorites
               </Nav.Link>
               {user ? (
-                <Nav.Link as="button" type="button" onClick={handleLogout}>
-                  Sign out
+                <Nav.Link as="button" type="button" onClick={handleLogout} title="Logout" aria-label="Logout">
+                  <LogOut size={22} aria-hidden="true" />
                 </Nav.Link>
               ) : (
-                <Nav.Link as={NavLink} to="/login">
-                  Sign in
+                <Nav.Link as={NavLink} to="/login" title="Login" aria-label="Login" onClick={closeMenu}>
+                  <LogIn size={22} aria-hidden="true" />
                 </Nav.Link>
               )}
               <button
@@ -69,18 +72,18 @@ function AppNavbar({ cartCount = 0 }) {
                 className="theme-toggle"
                 onClick={() => dispatch(toggleTheme())}
                 aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}>
-                {theme === "light" ? "Dark" : "Light"}
+                {theme === "light" ? <Moon size={20} aria-hidden="true" /> : <Sun size={20} aria-hidden="true" />}
               </button>
-              {["admin", "seller"].includes(user?.role) && (
+              {user && (
                 <NavDropdown
-                  title="Admin"
-                  id="electromart-admin-menu"
+                  title={user.name?.trim() ? (
+                    <span className="dashboard-profile-initial">{user.name.trim().charAt(0).toUpperCase()}</span>
+                  ) : <UserRound size={22} aria-hidden="true" />}
+                  id="electromart-profile-menu"
+                  aria-label="Profile menu"
                   align="end">
-                  <NavDropdown.Item
-                    as={NavLink}
-                    to="/electromart/dashboard">
-                    ElectroMart dashboard
-                  </NavDropdown.Item>
+                  <NavDropdown.Item as={NavLink} to="/profile" onClick={closeMenu}>My Profile</NavDropdown.Item>
+                  <NavDropdown.Item as={NavLink} to={dashboardPath} onClick={closeMenu}>Dashboard</NavDropdown.Item>
                 </NavDropdown>
               )}
             </Nav>

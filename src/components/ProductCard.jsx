@@ -1,5 +1,5 @@
 import { Card, Button } from "react-bootstrap";
-import { Heart, Star } from "lucide-react";
+import { Heart, ShoppingCart, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function ProductCard({
@@ -132,7 +132,7 @@ function ProductCard({
               : `Add ${product.name} to cart`
           }
           onClick={() => onAddToCart(product)}>
-          {actionLabel}
+          <ShoppingCart size={17} aria-hidden="true" /> {actionLabel}
         </Button>
       </Card.Body>
     </Card>

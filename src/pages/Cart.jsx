@@ -21,14 +21,13 @@ function Cart({ cart, cartCount, onUpdateQuantity }) {
 
       <main className="cart-page">
         <header className="cart-heading">
-          <span className="eyebrow">Your selection</span>
-          <h1>Shopping cart</h1>
-          <p>{cartHeading}</p>
+          <div><h1>Shopping cart</h1><p>{cartHeading}</p></div>
+          <Link to="/" className="text-link">Continue shopping</Link>
         </header>
 
         {cart.length > 0 ? (
-          <Row className="g-4">
-            <Col xs={12} lg={8}>
+          <Row className="g-3">
+            <Col xs={12} lg={8} className="compact-cart-list">
               {cart.map((item) => (
                 <CartItem
                   key={item.id}

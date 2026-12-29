@@ -20,6 +20,7 @@ const userSlice = createSlice({
       state.users.push({
         ...action.payload,
         email,
+        status: "Active",
         role: email === DEMO_ADMIN_EMAIL ? "admin" : "user",
       });
     },
@@ -45,6 +46,22 @@ const userSlice = createSlice({
         state.currentUser.role = role;
       }
     },
+    changeUserStatus(state, action) {
+      const { email, status } = action.payload;
+      const account = state.users.find((item) => item.email === email);
+      if (!account) {
+        return;
+      }
+      const isProtectedAdmin = account.role === "admin" || email === DEMO_ADMIN_EMAIL;
+      const isValidStatus = ["Active", "Inactive"].includes(status);
+      if (isProtectedAdmin || !isValidStatus) {
+        return;
+      }
+      account.status = status;
+      if (state.currentUser?.email === email && status === "Inactive") {
+        state.currentUser = null;
+      }
+    },
     updateUserProfile(state, action) {
       const { oldEmail, profile } = action.payload;
       const account = state.users.find((item) => item.email === oldEmail);
@@ -66,9 +83,12 @@ const userSlice = createSlice({
     favoriteToggled(state, action) {
       const key = getUserKey(state);
       const favorites = state.favoritesByUser[key] || [];
-      state.favoritesByUser[key] = favorites.includes(action.payload)
-        ? favorites.filter((id) => id !== action.payload)
-        : [...favorites, action.payload];
+      const productId = action.payload;
+      if (favorites.includes(productId)) {
+        state.favoritesByUser[key] = favorites.filter((id) => id !== productId);
+      } else {
+        state.favoritesByUser[key] = [...favorites, productId];
+      }
     },
   },
 });
@@ -78,6 +98,7 @@ export const {
   userLogin,
   userLogout,
   changeUserRole,
+  changeUserStatus,
   updateUserProfile,
   favoriteToggled,
 } = userSlice.actions;

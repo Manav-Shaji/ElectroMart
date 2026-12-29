@@ -15,6 +15,16 @@ export function loadFromStorage(key, fallback) {
   }
 }
 
+const savedUserState = loadFromStorage(USER_STORAGE_KEY, {
+  users: [],
+  currentUser: null,
+  favoritesByUser: {},
+});
+const savedAccount = savedUserState.users.find(account => account.email === savedUserState.currentUser?.email);
+if (String(savedAccount?.status).toLowerCase() === "inactive") {
+  savedUserState.currentUser = null;
+}
+
 const store = configureStore({
   reducer: {
     user: userReducer,
@@ -23,11 +33,7 @@ const store = configureStore({
     orders: ordersReducer,
   },
   preloadedState: {
-    user: loadFromStorage(USER_STORAGE_KEY, {
-      users: [],
-      currentUser: null,
-      favoritesByUser: {},
-    }),
+    user: savedUserState,
   },
 });
 
