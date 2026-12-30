@@ -169,6 +169,7 @@ function Home({
                 src={featuredProduct.image}
                 alt={`${featuredProduct.name}, one of this week's featured picks`}
                 fetchPriority="high"
+                decoding="async"
               />
               <div className="hero-note">
                 <span>Featured pick</span>

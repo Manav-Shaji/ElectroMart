@@ -69,6 +69,7 @@ function ProductDetails({
                 src={product.image}
                 alt={product.imageAlt}
                 className="product-details__image"
+                decoding="async"
               />
               {product.imageCredit ? (
                 <p className="product-details__image-note">

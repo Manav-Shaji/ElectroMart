@@ -1,27 +1,31 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "./App.css";
 import Home from "./pages/Home";
-import Cart from "./pages/Cart";
-import ProductDetails from "./pages/ProductDetails";
-import Auth from "./pages/Auth";
-import Profile from "./pages/Profile";
-import Checkout from "./pages/Checkout.jsx";
-import OrderSuccess from "./pages/OrderSuccess.jsx";
-import UserOrders from "./pages/UserOrders.jsx";
 import ElectromartAdminLayout from "./Layouts/ElectromartAdminLayout.jsx";
-import ElectromartDashboard from "./Admin/ElectromartDashboard.jsx";
-import CustomerManagement from "./Admin/CustomerManagement.jsx";
-import DeviceManagement from "./Admin/DeviceManagement.jsx";
-import DeviceEditor from "./Admin/DeviceEditor.jsx";
-import Favorites from "./pages/Favorites";
 import Protect from "./utils/Protect";
 import Unauthorized from "./pages/Unauthorized";
 import { favoriteToggled } from "./redux/userSlice.js";
 import { loadFromStorage } from "./redux/store.js";
 import { refreshStarterImage } from "./data/products.js";
+
+const EMPTY_LIST = [];
+
+// Load other pages only when the user opens them.
+const Cart = lazy(() => import("./pages/Cart"));
+const ProductDetails = lazy(() => import("./pages/ProductDetails"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Checkout = lazy(() => import("./pages/Checkout.jsx"));
+const OrderSuccess = lazy(() => import("./pages/OrderSuccess.jsx"));
+const UserOrders = lazy(() => import("./pages/UserOrders.jsx"));
+const ElectromartDashboard = lazy(() => import("./Admin/ElectromartDashboard.jsx"));
+const CustomerManagement = lazy(() => import("./Admin/CustomerManagement.jsx"));
+const DeviceManagement = lazy(() => import("./Admin/DeviceManagement.jsx"));
+const DeviceEditor = lazy(() => import("./Admin/DeviceEditor.jsx"));
+const Favorites = lazy(() => import("./pages/Favorites"));
 
 const CART_STORAGE_KEY = "electromart-cart";
 
@@ -31,7 +35,7 @@ function App() {
   const user = useSelector((state) => state.user.currentUser);
   const favoritesKey = user?.email || "guest";
   const favorites = useSelector(
-    (state) => state.user.favoritesByUser[favoritesKey] || [],
+    (state) => state.user.favoritesByUser[favoritesKey] || EMPTY_LIST,
   );
   const toggleFavorite = (productId) => {
     const isFavorite = favorites.includes(productId);
@@ -100,136 +104,138 @@ function App() {
   return (
     <BrowserRouter>
       <ToastContainer position="bottom-center" autoClose={2600} />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Home
-              products={products}
-              onAddToCart={addToCart}
-              cart={cart}
-              cartCount={cartCount}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-            />
-          }
-        />
-        <Route
-          path="/cart"
-          element={
-            <Cart
-              cart={cart}
-              cartCount={cartCount}
-              onUpdateQuantity={updateQuantity}
-            />
-          }
-        />
-        <Route
-          path="/product/:id"
-          element={
-            <ProductDetails
-              products={products}
-              onAddToCart={addToCart}
-              cart={cart}
-              cartCount={cartCount}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-            />
-          }
-        />
-        <Route path="/auth" element={<Auth cartCount={cartCount} />} />
-        <Route path="/login" element={<Auth cartCount={cartCount} />} />
-        <Route path="/register" element={<Auth cartCount={cartCount} />} />
-        <Route path="/profile" element={<Profile cartCount={cartCount} />} />
-        <Route
-          path="/favorites"
-          element={
-            <Favorites
-              products={products}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-              onAddToCart={addToCart}
-              cart={cart}
-              cartCount={cartCount}
-            />
-          }
-        />
-        <Route
-          path="/unauthorized"
-          element={<Unauthorized cartCount={cartCount} />}
-        />
-        <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+      <Suspense fallback={<div className="route-loading" role="status">Loading page...</div>}>
+        <Routes>
           <Route
-            path="/checkout"
+            path="/"
             element={
-              <Checkout cart={cart} onClearCart={() => setCart([])} />
+              <Home
+                products={products}
+                onAddToCart={addToCart}
+                cart={cart}
+                cartCount={cartCount}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
+              />
             }
           />
           <Route
-            path="/order-success/:orderId"
-            element={<OrderSuccess />}
+            path="/cart"
+            element={
+              <Cart
+                cart={cart}
+                cartCount={cartCount}
+                onUpdateQuantity={updateQuantity}
+              />
+            }
           />
-          <Route element={<ElectromartAdminLayout />}>
-            <Route path="/user/dashboard" element={<UserOrders dashboard />} />
-            <Route path="/user/orders" element={<UserOrders />} />
-            <Route path="/user/orders/:orderId" element={<UserOrders />} />
-            <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
-              <Route
-                path="/electromart/dashboard"
-                element={
-                  <ElectromartDashboard
-                    devices={products}
-                    deviceLabel="devices"
-                  />
-                }
+          <Route
+            path="/product/:id"
+            element={
+              <ProductDetails
+                products={products}
+                onAddToCart={addToCart}
+                cart={cart}
+                cartCount={cartCount}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
               />
-              <Route
-                path="/devices"
-                element={<DeviceManagement />}
+            }
+          />
+          <Route path="/auth" element={<Auth cartCount={cartCount} />} />
+          <Route path="/login" element={<Auth cartCount={cartCount} />} />
+          <Route path="/register" element={<Auth cartCount={cartCount} />} />
+          <Route path="/profile" element={<Profile cartCount={cartCount} />} />
+          <Route
+            path="/favorites"
+            element={
+              <Favorites
+                products={products}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
+                onAddToCart={addToCart}
+                cart={cart}
+                cartCount={cartCount}
               />
-              <Route
-                path="/devices/add"
-                element={<DeviceEditor />}
-              />
-              <Route
-                path="/devices/:id/edit"
-                element={<DeviceEditor />}
-              />
-              <Route element={<Protect allowedRoles={["admin"]} />}>
+            }
+          />
+          <Route
+            path="/unauthorized"
+            element={<Unauthorized cartCount={cartCount} />}
+          />
+          <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+            <Route
+              path="/checkout"
+              element={
+                <Checkout cart={cart} onClearCart={() => setCart([])} />
+              }
+            />
+            <Route
+              path="/order-success/:orderId"
+              element={<OrderSuccess />}
+            />
+            <Route element={<ElectromartAdminLayout />}>
+              <Route path="/user/dashboard" element={<UserOrders dashboard />} />
+              <Route path="/user/orders" element={<UserOrders />} />
+              <Route path="/user/orders/:orderId" element={<UserOrders />} />
+              <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
                 <Route
-                  path="/admin/customers"
-                  element={<CustomerManagement />}
+                  path="/electromart/dashboard"
+                  element={
+                    <ElectromartDashboard
+                      devices={products}
+                      deviceLabel="devices"
+                    />
+                  }
+                />
+                <Route
+                  path="/devices"
+                  element={<DeviceManagement />}
+                />
+                <Route
+                  path="/devices/add"
+                  element={<DeviceEditor />}
+                />
+                <Route
+                  path="/devices/:id/edit"
+                  element={<DeviceEditor />}
+                />
+                <Route element={<Protect allowedRoles={["admin"]} />}>
+                  <Route
+                    path="/admin/customers"
+                    element={<CustomerManagement />}
+                  />
+                </Route>
+                <Route
+                  path="/dashboard"
+                  element={<Navigate to="/electromart/dashboard" replace />}
+                />
+                <Route
+                  path="/product/list"
+                  element={<Navigate to="/devices" replace />}
+                />
+                <Route
+                  path="/Admin/ListProducts"
+                  element={<Navigate to="/devices" replace />}
+                />
+                <Route
+                  path="/admin/products/add"
+                  element={<Navigate to="/devices/add" replace />}
+                />
+                <Route
+                  path="/admin/users"
+                  element={<Navigate to="/admin/customers" replace />}
+                />
+                <Route
+                  path="/admin"
+                  element={<Navigate to="/electromart/dashboard" replace />}
                 />
               </Route>
-              <Route
-                path="/dashboard"
-                element={<Navigate to="/electromart/dashboard" replace />}
-              />
-              <Route
-                path="/product/list"
-                element={<Navigate to="/devices" replace />}
-              />
-              <Route
-                path="/Admin/ListProducts"
-                element={<Navigate to="/devices" replace />}
-              />
-              <Route
-                path="/admin/products/add"
-                element={<Navigate to="/devices/add" replace />}
-              />
-              <Route
-                path="/admin/users"
-                element={<Navigate to="/admin/customers" replace />}
-              />
-              <Route
-                path="/admin"
-                element={<Navigate to="/electromart/dashboard" replace />}
-              />
             </Route>
           </Route>
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

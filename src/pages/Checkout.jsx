@@ -213,7 +213,7 @@ function Checkout({ cart, onClearCart }) {
                     <h2>Order summary</h2>
                     {detailedCart.map(({ id, quantity, currentItem }) => (
                       <div className="checkout-item" key={id}>
-                        <img src={currentItem.image} alt={currentItem.name} />
+                        <img src={currentItem.image} alt={currentItem.name}  loading="lazy" decoding="async" />
                         <div>
                           <strong>{currentItem.name}</strong>
                           <span>

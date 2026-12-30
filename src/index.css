@@ -142,3 +142,11 @@ h6 {
 .Toastify__close-button { color:var(--muted); opacity:1; }
 .Toastify__progress-bar { height:3px; }
 @media(max-width:480px) { .Toastify__toast-container--bottom-center { width:calc(100% - 24px); left:12px; bottom:12px; transform:none; } .Toastify__toast { border-radius:.75rem; } }
+
+/* Feedback while a page is being downloaded. */
+.route-loading {
+  display: grid;
+  min-height: 45vh;
+  place-items: center;
+  color: inherit;
+}

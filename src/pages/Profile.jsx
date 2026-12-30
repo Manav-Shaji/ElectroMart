@@ -9,10 +9,13 @@ import AppNavbar from "../components/Navbar";
 
 import { updateUserProfile, userLogout } from "../redux/userSlice.js";
 
+
+const EMPTY_LIST = [];
+
 function Profile({ cartCount }) {
   const user = useSelector((state) => state.user.currentUser);
   const users = useSelector((state) => state.user.users);
-  const orders = useSelector((state) => state.orders || []);
+  const orders = useSelector((state) => state.orders || EMPTY_LIST);
   const dispatch = useDispatch();
   const [isEditing, setIsEditing] = useState(false);
   const [profileError, setProfileError] = useState("");

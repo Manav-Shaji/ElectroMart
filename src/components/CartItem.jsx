@@ -6,7 +6,7 @@ function CartItem({ item, onUpdateQuantity }) {
     <Card as="article" className="cart-item">
       <Card.Body className="compact-cart-row">
         <Link to={`/product/${item.id}`} className="cart-image-wrap" aria-label={`View ${item.name}`}>
-          <Card.Img src={item.image} alt="" className="cart-image" loading="lazy" />
+          <Card.Img src={item.image} alt="" className="cart-image" loading="lazy" decoding="async" />
         </Link>
         <div className="compact-cart-product">
           <h2><Link to={`/product/${item.id}`}>{item.name}</Link></h2>

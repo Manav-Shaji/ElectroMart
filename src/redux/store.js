@@ -40,13 +40,25 @@ const store = configureStore({
 let currentTheme = store.getState().theme.mode;
 document.documentElement.dataset.theme = currentTheme;
 
+// Save only the data that changed after an action.
+let previousState = null;
+
 store.subscribe(() => {
   const state = store.getState();
 
-  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(state.user));
-  localStorage.setItem("theme", state.theme.mode);
-  localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(state.products));
-  localStorage.setItem("electromart-orders", JSON.stringify(state.orders));
+  if (state.user !== previousState?.user) {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(state.user));
+  }
+  if (state.theme !== previousState?.theme) {
+    localStorage.setItem("theme", state.theme.mode);
+  }
+  if (state.products !== previousState?.products) {
+    localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(state.products));
+  }
+  if (state.orders !== previousState?.orders) {
+    localStorage.setItem("electromart-orders", JSON.stringify(state.orders));
+  }
+  previousState = state;
 
   if (state.theme.mode !== currentTheme) {
     currentTheme = state.theme.mode;
